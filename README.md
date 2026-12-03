@@ -51,6 +51,31 @@ distribution puts Qt plugins elsewhere.
 Then enable it in Kate: **Settings → Plugins → OpenCode → Enable**, and the
 **OpenCode** tool view appears in the bottom sidebar.
 
+## Packaging
+
+Arch, deb and rpm recipes live in [`packaging/`](packaging/) and all three build
+from one source tarball:
+
+```sh
+packaging/build-all.sh
+```
+
+| format | artifact |
+|---|---|
+| Arch | `kate-opencode-plugin-0.1.0-1-x86_64.pkg.tar.zst` |
+| Debian | `kate-opencode-plugin_0.1.0-1_amd64.deb` |
+| RPM | `kate-opencode-plugin-0.1.0-1.fc45.x86_64.rpm` |
+
+Each recipe installs to the directory Kate scans on that distribution
+(`/usr/lib/qt6/plugins/kf6/ktexteditor/` on Arch,
+`/usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/ktexteditor/` on Debian,
+`/usr/lib64/qt6/plugins/kf6/ktexteditor/` on Fedora), and each derives its
+dependencies from the built binary's own `DT_NEEDED` rather than from a typed-in
+list. The deb and rpm are built *on* their target distro in a container, not
+cross-built on Arch — see [`packaging/README.md`](packaging/README.md) for why
+(a cross-built binary asks for Qt 6.12 symbol versions the target distros do
+not provide).
+
 ## Sending a prompt
 
 Type in the box and press **Send** (or `Ctrl+Return`). With no session selected
@@ -90,8 +115,12 @@ without a prompt. **Refresh** re-reads the service and the session list.
   returns 401 which the client reports as unreachable.
 
 Not verified: a prompt against the live service (that would start a real agent
-run in your project directory), and running kate against a system-wide install
-of the plugin.
+run in your project directory), and installing the Arch package or the rpm on
+*this* host — both need root, which is not passwordless here. The `.deb` and
+the rpm were installed into `debian:trixie-slim` and `fedora:latest` containers
+instead, each with kate, where Kate discovered the plugin, constructed it when
+enabled, and created the tool view with an empty error log; see
+[`packaging/README.md`](packaging/README.md).
 
 ## License
 

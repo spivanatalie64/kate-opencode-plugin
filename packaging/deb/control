@@ -1,0 +1,17 @@
+Package: kate-opencode-plugin
+Version: @VERSION@
+Section: editors
+Priority: optional
+Architecture: amd64
+Maintainer: Natalie Spiva <natalie@acreetionos.org>
+Depends: @DEPENDS@
+Installed-Size: @SIZE@
+Homepage: https://github.com/spivanatalie64/kate-opencode-plugin
+Description: KTextEditor plugin that brings OpenCode into Kate
+ A KTextEditor plugin for Kate that lists the OpenCode sessions for the
+ directory of the active document, creates a session, sends a prompt and
+ prints the reply, using the service registration the opencode CLI already
+ writes — so there is nothing to configure.
+ .
+ Replies are polled rather than streamed, and agent edits are not written
+ back into the buffer. See the README for the full scope of this version.
