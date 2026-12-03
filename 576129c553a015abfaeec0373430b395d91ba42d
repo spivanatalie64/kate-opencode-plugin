@@ -1,0 +1,34 @@
+Why packaging exists here at all: issue #1's done criteria include an
+Arch tarball, a deb and an rpm, so the packaging lands on the same
+branch as the plugin rather than a follow-up.
+
+Why container builds instead of building everything on this host: the
+first attempt cross-built all three on Arch and produced a .deb that
+dpkg installs happily on trixie and Kate cannot dlopen -- ldd reports
+version Qt_6.12 not found -- plus an rpm dnf refuses at install time
+(nothing provides libQt6Core.so.6(Qt_6.12)(64bit)). The failure is
+invisible in package metadata because dpkg checks package names, not
+symbol versions. Building the deb in debian:trixie and the rpm in
+fedora:latest against their own Qt6/KF6 makes the binary ask only for
+symbol versions the target actually provides (Qt_6.8 / Qt_6.11).
+
+Why the source tarball excludes packaging/: arch/PKGBUILD pins a
+sha256 of that tarball, so the tarball must not contain the file
+holding the hash -- otherwise editing the pin invalidates itself.
+git archive is byte-reproducible (two consecutive runs hashed
+identical), so the pin is stable across rebuilds from the same tree.
+
+Why Depends are derived rather than typed: the DT_NEEDED set is the
+ground truth for what the binary needs, and each mapping was looked up
+in the target distro's package index (trixie contents index for the
+deb, pacman -Qo for Arch, rpm's ELF generator for the rpm). A typed
+list drifts the first time the code gains a library.
+
+Verification, so the claim is checkable: deb installed on
+debian:trixie-slim and rpm on fedora:latest with kate, kate run
+offscreen through discovery -> enable -> tool view construction with an
+empty error log each time; all three packaged .so files (Arch one
+stripped) pass a QPluginLoader/KPluginFactory harness; pacman -U
+--print resolves the Arch package's depends. Not done on this host:
+actual pacman -U / rpm -i installs, which need root and sudo is not
+passwordless here.
