@@ -1,0 +1,51 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+#
+# depends() is derived from the built plugin's own DT_NEEDED list — every
+# shared library readelf reports, mapped to the Arch package that owns it with
+# `pacman -Qo`. Listing the direct NEEDED set rather than just ktexteditor
+# keeps the package installable on a system where Kate is not already present.
+pkgname=kate-opencode-plugin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='KTextEditor plugin that brings OpenCode into Kate'
+arch=('x86_64')
+url='https://github.com/spivanatalie64/kate-opencode-plugin'
+license=('GPL-2.0-or-later')
+depends=(
+    'glibc'
+    'gcc-libs'
+    'libglvnd'
+    'qt6-base'
+    'ktexteditor'
+    'kparts'
+    'kxmlgui'
+    'kconfig'
+    'kconfigwidgets'
+    'syntax-highlighting'
+    'kcompletion'
+    'kcolorscheme'
+    'kguiaddons'
+    'kwidgetsaddons'
+    'kio'
+    'kcoreaddons'
+    'ki18n'
+)
+makedepends=('cmake' 'gcc')
+source=("$pkgname-$pkgver.tar.gz")
+# mkdist.sh archives with git archive, which is byte-reproducible for a given
+# tree (verified: two consecutive runs, identical hash). This pin is only about
+# the tracked source — packaging/ is excluded from the tarball, so editing this
+# line cannot invalidate it.
+sha256sums=('693bed1a80967b72ff76284402acefca95ba1b78d6bd544151c61ef1d7e7ce54')
+
+build() {
+    cmake -S "$pkgname-$pkgver" -B build \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib
+    cmake --build build -j"$(nproc)"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}
