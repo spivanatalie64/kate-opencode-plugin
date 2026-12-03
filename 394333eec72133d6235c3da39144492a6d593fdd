@@ -1,0 +1,14 @@
+Kate has no way to drive OpenCode from inside the editor: External Tools can
+shell out, but there is no link between the buffer on screen and the session
+working on it, and Settings -> Plugins offers nothing. Filing issue #1 first
+(problem, done criteria, approach as a comment before any code) kept the scope
+honest: streaming replies, writing agent edits back into the buffer, and ACP
+were left out deliberately instead of half-built.
+
+Nothing here was guessed. The auth scheme came from pointing a copy of the
+CLI's config at a local capture server and reading the header the real opencode
+client sends -- Basic base64("opencode:<password>") -- which replays as 200
+against the live service where an unauthenticated request gets 401. The plugin
+directory came from the literal "kf6/ktexteditor" read out of libkateprivate.so,
+and the build needs no extra-cmake-modules because the installed
+KF6TextEditorConfig.cmake was checked rather than assumed.
